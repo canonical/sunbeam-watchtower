@@ -421,6 +421,12 @@ type OTelConfig struct {
 	Logs               OTelSignalConfig  `mapstructure:"logs" yaml:"logs,omitempty"`
 }
 
+// SiteConfig controls local static site output. A nil Pages list enables all dashboards.
+type SiteConfig struct {
+	Title string   `mapstructure:"title" yaml:"title,omitempty"`
+	Pages []string `mapstructure:"pages" yaml:"pages,omitempty"`
+}
+
 // Config is the top-level configuration.
 type Config struct {
 	Launchpad     LaunchpadConfig           `mapstructure:"launchpad" yaml:"launchpad"`
@@ -432,6 +438,7 @@ type Config struct {
 	Releases      ReleasesConfig            `mapstructure:"releases" yaml:"releases,omitempty"`
 	Packages      PackagesConfig            `mapstructure:"packages" yaml:"packages,omitempty"`
 	TUI           TUIConfig                 `mapstructure:"tui" yaml:"tui,omitempty"`
+	Site          SiteConfig                `mapstructure:"site" yaml:"site,omitempty"`
 	OTel          OTelConfig                `mapstructure:"otel" yaml:"otel,omitempty"`
 	Collaborators *CollaboratorsConfig      `mapstructure:"collaborators" yaml:"collaborators,omitempty"`
 	ServerAddress string                    `mapstructure:"server_address" yaml:"server_address,omitempty"`

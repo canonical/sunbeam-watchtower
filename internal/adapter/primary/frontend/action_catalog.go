@@ -113,6 +113,7 @@ const (
 	ActionTeamSyncApply         ActionID = "team.sync.apply"
 	ActionReleaseList           ActionID = "releases.list"
 	ActionReleaseShow           ActionID = "releases.show"
+	ActionSiteGenerate          ActionID = "site.generate"
 	ActionReviewList            ActionID = "review.list"
 	ActionReviewShow            ActionID = "review.show"
 	ActionServeStart            ActionID = "serve.start"
@@ -207,6 +208,7 @@ var actionCatalog = map[ActionID]ActionDescriptor{
 	ActionTeamSyncApply:         descriptor(ActionTeamSyncApply, "team", "team", MutabilityWrite, LocalEffectNone, RuntimeEmbeddedOK, ExportPolicyAllowed, "Synchronize team members as store collaborators."),
 	ActionReleaseList:           descriptor(ActionReleaseList, "release", "release", MutabilityRead, LocalEffectNone, RuntimeEmbeddedOK, ExportPolicyAllowed, "List releases."),
 	ActionReleaseShow:           descriptor(ActionReleaseShow, "release", "release", MutabilityRead, LocalEffectNone, RuntimeEmbeddedOK, ExportPolicyAllowed, "Show one release."),
+	ActionSiteGenerate:          descriptor(ActionSiteGenerate, "site", "site", MutabilityRead, LocalEffectWrite, RuntimeEmbeddedOK, ExportPolicyHidden, "Generate a static dashboard site locally."),
 	ActionReviewList:            descriptor(ActionReviewList, "review", "review", MutabilityRead, LocalEffectNone, RuntimeEmbeddedOK, ExportPolicyAllowed, "List reviews."),
 	ActionReviewShow:            descriptor(ActionReviewShow, "review", "review", MutabilityRead, LocalEffectNone, RuntimeEmbeddedOK, ExportPolicyAllowed, "Show one review."),
 	ActionServeStart:            descriptor(ActionServeStart, "server", "server", MutabilityWrite, LocalEffectWrite, RuntimeEmbeddedOK, ExportPolicyHidden, "Start the HTTP API server."),

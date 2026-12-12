@@ -3,3 +3,4 @@ watchtower
 watchtower-tui
 *.snap
 email-overrides.yaml
+/public/

@@ -183,6 +183,7 @@ func NewRootCmd(opts *Options) *cobra.Command {
 		withGroupID(newSRUCmd(opts), "workflow"),
 		withGroupID(newBuildCmd(opts), "workflow"),
 		withGroupID(newReleasesCmd(opts), "workflow"),
+		withGroupID(newSiteCmd(opts), "workflow"),
 		withGroupID(newProjectCmd(opts), "workflow"),
 		withGroupID(newTeamCmd(opts), "workflow"),
 		withGroupID(newPackagesCmd(opts), "workflow"),

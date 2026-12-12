@@ -1,0 +1,34 @@
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{if .Current}}{{.Current.Title}}{{else}}Dashboards{{end}} · {{.Site}}</title>
+  <!-- Canonical Vanilla Framework (LGPL-3.0), pinned per https://vanillaframework.io/docs#hotlink -->
+  <link rel="stylesheet" href="https://assets.ubuntu.com/v1/vanilla_framework_version_4.62.4.min.css" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="{{if .Current}}../{{end}}assets/site.css">
+</head>
+<body>
+  <nav class="p-navigation is-dark" aria-label="Site">
+    <div class="u-fixed-width">
+      <a class="site-home" href="{{if .Current}}../{{end}}index.html">
+        {{template "watchtower.svg"}}{{.Site}}
+      </a>
+    </div>
+  </nav>
+  <main class="u-fixed-width">
+  {{if .Current}}
+    <h1 class="p-heading--2">{{.Current.Title}}</h1>
+    {{template "content" .Data}}
+  {{else}}
+    <h1 class="p-heading--2">Dashboards</h1>
+    {{if .Links}}
+    <ul class="dashboards">
+      {{range .Links}}<li><a class="p-card" href="{{.Name}}/index.html">{{.Title}}</a></li>{{end}}
+    </ul>
+    {{else}}
+    <div class="p-strip is-paper u-align--center">No dashboards have been published yet.</div>
+    {{end}}
+  {{end}}
+  </main>
+</body>
+</html>
