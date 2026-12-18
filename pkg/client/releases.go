@@ -6,6 +6,7 @@ package client
 import (
 	"context"
 	"net/url"
+	"strings"
 
 	dto "github.com/canonical/sunbeam-watchtower/pkg/dto/v1"
 )
@@ -23,23 +24,22 @@ type ReleasesListOptions struct {
 // ReleasesList lists cached published artifact release rows.
 func (c *Client) ReleasesList(ctx context.Context, opts ReleasesListOptions) ([]dto.ReleaseListEntry, error) {
 	q := url.Values{}
-	for _, value := range opts.Names {
-		q.Add("name", value)
+	// setFilter writes to q, which c.get sends to the server for filtering.
+	// Huma reads only the first value for each key and splits it on commas.
+	// Encode --project alpha --project beta as project=alpha,beta. Calling
+	// q.Add twice would send project=alpha&project=beta, so Huma would miss beta.
+	setFilter := func(key string, values []string) {
+		if len(values) > 0 {
+			q.Set(key, strings.Join(values, ","))
+		}
 	}
-	for _, value := range opts.Projects {
-		q.Add("project", value)
-	}
+	setFilter("name", opts.Names)
+	setFilter("project", opts.Projects)
+	setFilter("track", opts.Tracks)
+	setFilter("branch", opts.Branches)
+	setFilter("risk", opts.Risks)
 	if opts.ArtifactType != "" {
 		q.Set("type", opts.ArtifactType)
-	}
-	for _, value := range opts.Tracks {
-		q.Add("track", value)
-	}
-	for _, value := range opts.Branches {
-		q.Add("branch", value)
-	}
-	for _, value := range opts.Risks {
-		q.Add("risk", value)
 	}
 	var result struct {
 		Releases []dto.ReleaseListEntry `json:"releases"`
