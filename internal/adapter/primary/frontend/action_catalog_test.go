@@ -89,6 +89,13 @@ func TestDryRunAndApplyVariantsDiffer(t *testing.T) {
 	}
 }
 
+func TestSiteGenerationIsLocalOutput(t *testing.T) {
+	desc := DescribeAction(ActionSiteGenerate)
+	if desc.Mutability != MutabilityRead || desc.LocalEffect != LocalEffectWrite || desc.RuntimeRequirement != RuntimeEmbeddedOK || desc.ExportPolicy != ExportPolicyHidden {
+		t.Fatalf("unexpected site generation access: %+v", desc)
+	}
+}
+
 func TestLogsRefreshIsHiddenReadOnlyLocal(t *testing.T) {
 	desc := DescribeAction(ActionLogsRefresh)
 	if desc.Mutability != MutabilityRead {

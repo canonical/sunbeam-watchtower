@@ -144,6 +144,7 @@ The config file lives at `~/.config/sunbeam-watchtower/config.yaml` by default. 
 | `gerrit`    | Gerrit settings (`hosts` list with `url` entries) |
 | `tui`       | TUI startup presets (`default_pane`, per-pane preset filters, and package/commit modes) |
 | `projects`  | List of tracked projects |
+| `site`      | Local static site title and dashboard selection |
 
 Example TUI preset:
 
@@ -385,6 +386,22 @@ Rules:
 - filtering affects rendered output only; server state and API payloads remain unchanged
 
 ## Commands
+
+### `watchtower site generate`
+
+Generate a static site locally, without a Watchtower server or credentials:
+
+```bash
+watchtower site generate --output-dir public
+```
+
+Open `public/index.html` directly or publish the directory under any URL prefix. This version includes the landing page and stylesheet, but no dashboards. Set `site.title` in the local config to change the default title, `Watchtower`.
+
+The browser loads [Canonical’s Vanilla Framework 4.62.4](https://github.com/canonical/vanilla-framework/tree/v4.62.4) ([LGPL-3.0](https://github.com/canonical/vanilla-framework/blob/v4.62.4/LICENSE)) from [assets.ubuntu.com](https://assets.ubuntu.com/v1/vanilla_framework_version_4.62.4.min.css). Generation does not access the network. The [Watchtower logo](internal/adapter/primary/site/watchtower.svg) is embedded in each page, and `assets/site.css` provides basic styling offline.
+
+The command accepts optional dashboard names before `--output-dir`. Without names it generates all enabled dashboards. `site.pages` sets the enabled names in display order; omit it for all registered dashboards or use `[]` for none. Unknown, disabled or duplicate names are errors.
+
+A partial run updates the landing page and shared assets without regenerating other dashboards. Reuse the previous output directory to retain those pages. If Watchtower cannot read an existing dashboard to check whether it belongs in the index, generation stops without replacing published files. Disabling a dashboard removes its link, not its files; publish from a fresh directory to remove old content.
 
 ### `watchtower releases`
 

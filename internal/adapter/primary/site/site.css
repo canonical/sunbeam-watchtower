@@ -1,0 +1,16 @@
+/* Vanilla's unlayered rules take precedence when its CDN is reachable. */
+@layer offline {
+  body { margin: 0; font: 1rem/1.5 Ubuntu, system-ui, sans-serif; }
+  .u-fixed-width { max-width: 77rem; margin-inline: auto; padding-inline: 1rem; }
+  .is-dark { background: #262626; color: white; }
+  .p-strip { padding-block: 4rem; background: #f3f3f3; text-align: center; }
+  .p-card { padding: 1rem; border: 1px solid #ccc; }
+}
+
+.site-home, .site-home:visited { display: inline-flex; align-items: center; gap: .65rem; padding-block: .75rem; color: inherit; font-size: 1.25rem; }
+.site-home svg { flex: none; color: #e95420; }
+main, .site-home { overflow-wrap: anywhere; }
+main { padding-top: 2rem; }
+.dashboards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); padding: 0; list-style: none; }
+.dashboards a { display: block; }
+.dashboards a:hover { border-color: currentColor; }

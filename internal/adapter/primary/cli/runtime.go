@@ -28,6 +28,8 @@ func commandNeedsSession(cmd *cobra.Command) bool {
 		return false
 	case cmd.Name() == "serve":
 		return false
+	case commandActionID(cmd, nil) == frontend.ActionSiteGenerate:
+		return false
 	case isServerLifecycleCommand(cmd):
 		return false
 	default:
