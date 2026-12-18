@@ -92,6 +92,65 @@ func TestReleasesListReturnsAllRequestedProjects(t *testing.T) {
 	}
 }
 
+func TestReleasesListMultiValueFilters(t *testing.T) {
+	// Two stable releases share a published name but belong to different projects.
+	snap := releaseFixture("microceph", "microceph", "latest")
+	charm := releaseFixture("charm-microceph", "microceph", "squid")
+	charm.ArtifactType = dto.ArtifactCharm
+
+	mon := releaseFixture("ceph-charms", "ceph-mon", "reef")
+	mon.ArtifactType = dto.ArtifactCharm
+	mon.Channels[0].Risk = dto.ReleaseRiskEdge
+	mon.Channels[0].Branch = "preview"
+	mon.Channels[0].Channel = "reef/edge/preview"
+
+	// An unrelated release catches filters that accidentally return everything.
+	other := releaseFixture("other", "other", "1.0")
+	other.Channels[0].Risk = dto.ReleaseRiskBeta
+	other.Channels[0].Branch = "testing"
+	other.Channels[0].Channel = "1.0/beta/testing"
+	c := newReleaseTestClient(t, snap, charm, mon, other)
+
+	projects := []string{"microceph", "charm-microceph", "ceph-charms"}
+	reversed := []string{"ceph-charms", "charm-microceph", "microceph"}
+	type releases = []*dto.PublishedArtifactSnapshot
+	all := releases{&snap, &charm, &mon}
+	for _, tc := range []struct {
+		name string
+		opts client.ReleasesListOptions
+		want releases
+	}{
+		{"snap alone", client.ReleasesListOptions{Projects: []string{"microceph"}}, releases{&snap}},
+		{"charm alone", client.ReleasesListOptions{Projects: []string{"charm-microceph"}}, releases{&charm}},
+		{"mon alone", client.ReleasesListOptions{Projects: []string{"ceph-charms"}}, releases{&mon}},
+		{"three projects", client.ReleasesListOptions{Projects: projects}, all},
+		{"reversed projects", client.ReleasesListOptions{Projects: reversed}, all},
+		{"stable only", client.ReleasesListOptions{Projects: projects, Risks: []string{"stable"}}, releases{&snap, &charm}},
+		{"names", client.ReleasesListOptions{Names: []string{"microceph", "ceph-mon"}}, all},
+		{"tracks", client.ReleasesListOptions{Tracks: []string{"latest", "reef"}}, releases{&snap, &mon}},
+		{"branches", client.ReleasesListOptions{Branches: []string{"risc-v", "preview"}}, all},
+		{"risks", client.ReleasesListOptions{Risks: []string{"stable", "edge"}}, all},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rows, err := c.ReleasesList(t.Context(), tc.opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(rows) != len(tc.want) {
+				t.Errorf("got %d releases, want %d", len(rows), len(tc.want))
+			}
+			for _, want := range tc.want {
+				found := slices.ContainsFunc(rows, func(row dto.ReleaseListEntry) bool {
+					return row.Project == want.Project && row.ArtifactType == want.ArtifactType && row.Name == want.Name
+				})
+				if !found {
+					t.Errorf("missing %s %q from project %q", want.ArtifactType, want.Name, want.Project)
+				}
+			}
+		})
+	}
+}
+
 // newReleaseTestClient connects the Go client to the real API with an isolated cache.
 func newReleaseTestClient(t *testing.T, releases ...dto.PublishedArtifactSnapshot) *client.Client {
 	t.Helper()
