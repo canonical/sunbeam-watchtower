@@ -7,11 +7,13 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/canonical/sunbeam-watchtower/internal/config"
+	"github.com/canonical/sunbeam-watchtower/pkg/client"
 	dto "github.com/canonical/sunbeam-watchtower/pkg/dto/v1"
 )
 
@@ -60,6 +62,54 @@ func TestReleasesListAndShowEndpoints(t *testing.T) {
 	if resp2.StatusCode != http.StatusOK {
 		t.Fatalf("expected 200, got %d", resp2.StatusCode)
 	}
+}
+
+func TestReleasesListReturnsAllRequestedProjects(t *testing.T) {
+	// Cache one release per project. Gamma should never appear in the result.
+	c := newReleaseTestClient(t,
+		releaseFixture("alpha", "snap-a", "latest"),
+		releaseFixture("beta", "snap-b", "latest"),
+		releaseFixture("gamma", "snap-c", "latest"),
+	)
+
+	// Equivalent to: watchtower releases list --project alpha --project beta
+	releases, err := c.ReleasesList(t.Context(), client.ReleasesListOptions{
+		Projects: []string{"alpha", "beta"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The bug returned only alpha because the API decoded just the first value.
+	var got []string
+	for _, release := range releases {
+		got = append(got, release.Project)
+	}
+	slices.Sort(got)
+	want := []string{"alpha", "beta"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got projects %v, want %v", got, want)
+	}
+}
+
+// newReleaseTestClient connects the Go client to the real API with an isolated cache.
+func newReleaseTestClient(t *testing.T, releases ...dto.PublishedArtifactSnapshot) *client.Client {
+	t.Helper()
+	application := newEphemeralTestApp(t, &config.Config{})
+	cache, err := application.ReleaseCache()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, release := range releases {
+		if err := cache.Store(t.Context(), release); err != nil {
+			t.Fatalf("Store(%s): %v", release.Project, err)
+		}
+	}
+
+	srv, base := startTestServer(t)
+	t.Cleanup(func() { srv.Shutdown(context.Background()) })
+	RegisterReleasesAPI(srv.API(), application)
+	return client.NewClient(base)
 }
 
 func TestReleasesShowEndpointRequiresTypeWhenNameMatchesMultipleArtifactTypes(t *testing.T) {
